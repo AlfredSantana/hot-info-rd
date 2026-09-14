@@ -38,7 +38,8 @@ export default function ArticleList() {
       .select(
         "id, slug, titulo, published, published_at, categorias!noticias_categoria_id_fkey(nombre, color), autores(nombre, avatar_url), noticia_tags(categorias(nombre))",
       )
-      .order("published_at", { ascending: false });
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: false });
     setArticles(data || []);
     setLoading(false);
   }

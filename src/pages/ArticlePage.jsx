@@ -461,6 +461,7 @@ export default function ArticlePage() {
               .map((t) => t.categoria_id)
               .filter(Boolean)}
             currentId={article.id}
+            currentTitle={article.titulo}
             compact
           />
         </aside>

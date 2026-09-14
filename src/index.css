@@ -27,6 +27,30 @@
   --space-4: 2rem;
 }
 
+/* ==========================================
+   PALETA OSCURA (DATA-THEME = DARK)
+   ========================================== */
+[data-theme="dark"] {
+  --color-bg: #0d0e12;            /* Fondo general oscuro */
+  --color-surface: #17181f;       /* Fondo de navbar, cards, menús */
+  --color-text: #f0f0f3;          /* Texto principal blanco suave */
+  --color-text-muted: #9ba0aa;    /* Texto secundario / gris */
+  --color-border: #272832;        /* Bordes sutiles oscuros */
+  --color-accent-soft: rgba(255, 0, 0, 0.15); /* Fondo tenue para tags */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .ad-slot {
+  background: #14151b;
+  color: #555761;
+}
+
+/* Transición suave al alternar temas */
+body, .navbar, .navbar-links-mobile {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
 * { box-sizing: border-box; }
 
 html { overflow-x: hidden; }
@@ -88,4 +112,55 @@ a {
   background: var(--color-accent-soft);
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
+}
+
+/* =======================================================
+   SOPORTE GLOBAL DE MODO OSCURO PARA TARJETAS, SIDEBAR Y FOOTER
+   ======================================================= */
+
+/* 1. Tarjetas de artículos (ArticleCard) */
+.article-card,
+[class*="article-card"] {
+  background: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+[data-theme="dark"] .article-card h2,
+[data-theme="dark"] .article-card h3,
+[data-theme="dark"] [class*="article-card"] h2,
+[data-theme="dark"] [class*="article-card"] h3,
+[data-theme="dark"] [class*="article-card-title"] {
+  color: var(--color-text) !important;
+}
+
+[data-theme="dark"] .article-card p,
+[data-theme="dark"] [class*="article-card"] p {
+  color: var(--color-text-muted) !important;
+}
+
+/* 2. Sidebar ("Lo más popular") */
+[class*="popular"],
+[class*="sidebar"],
+aside {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] [class*="popular"] h2,
+[data-theme="dark"] [class*="popular"] h3,
+[data-theme="dark"] .sidebar h2,
+[data-theme="dark"] .sidebar h3 {
+  color: var(--color-text) !important;
+}
+
+[data-theme="dark"] [class*="popular"] a,
+[data-theme="dark"] .sidebar a {
+  color: var(--color-text) !important;
+}
+
+[data-theme="dark"] [class*="popular"] a:hover,
+[data-theme="dark"] .sidebar a:hover {
+  color: var(--color-accent) !important;
 }

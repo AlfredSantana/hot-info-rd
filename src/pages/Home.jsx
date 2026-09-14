@@ -87,6 +87,7 @@ export default function Home() {
         )
         .eq("published", true)
         .order("published_at", { ascending: false })
+        .order("id", { ascending: false })
         .limit(20);
 
       // Últimas 4 por cada categoría, en paralelo
@@ -99,6 +100,7 @@ export default function Home() {
           .eq("published", true)
           .eq("categorias.slug", s.slug)
           .order("published_at", { ascending: false })
+          .order("id", { ascending: false })
           .limit(4),
       );
       const sectionResults = await Promise.all(sectionQueries);

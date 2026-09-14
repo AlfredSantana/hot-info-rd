@@ -145,6 +145,13 @@ admin-btn.article-loading {
   color: var(--color-accent);
 }
 
+/* Forzar que el icono del botón de copiar sea oscuro cuando el botón sea blanco/claro */
+[data-theme="dark"] .article-toolbar-btn.copy-btn svg,
+[data-theme="dark"] .article-toolbar-btn:nth-child(2) svg {
+  stroke: #14141a !important;
+  color: #14141a !important;
+}
+
 .article-author-block {
   display: flex;
   align-items: center;
@@ -263,6 +270,7 @@ admin-btn.article-loading {
     flex-direction: row;
     align-items: flex-start;
     gap: 2rem;
+    padding: 1.5rem 0; /* Mismo respiro que Home */
   }
 
   .article-main {
@@ -275,7 +283,14 @@ admin-btn.article-loading {
     width: 320px;
     flex-shrink: 0;
     position: sticky;
-    top: 5rem;
+    top: 6.5rem; /* Más espacio respecto al Navbar para que no choque al hacer scroll */
+    padding-top: 0.5rem; /* Alinea la parte superior del sidebar con el inicio del contenido */
+  }
+
+  /* Redondear las esquinas de los elementos del sidebar para que coincidan con el estilo de Home */
+  .article-sidebar > * {
+    border-radius: var(--radius);
+    overflow: hidden;
   }
 }
 
@@ -319,6 +334,66 @@ admin-btn.article-loading {
 .article-content iframe[src*="facebook.com"] {
   max-width: 500px !important;
   width: 100% !important;
+}
+
+[data-theme="dark"] .fb-page,
+[data-theme="dark"] .fb_iframe_widget iframe,
+[data-theme="dark"] iframe[src*="facebook.com"] {
+  filter: contrast(0.95) brightness(0.9) !important;
+  background: #17181f !important;
+  border-radius: var(--radius, 10px) !important;
+}
+
+.fb-native-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fb-native-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fb-native-header h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.fb-native-header span {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.fb-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.fb-follow-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #1877f2;
+  color: #fff !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.6rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.fb-follow-btn:hover {
+  opacity: 0.9;
 }
 
 /* Estado inicial: texto oculto */

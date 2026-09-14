@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient.js";
+import { useTheme } from "../../lib/useTheme.js";
 import "./Admin.css";
 
 export default function AdminLayout() {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -15,7 +17,11 @@ export default function AdminLayout() {
       <header className="admin-header">
         <Link to="/" className="admin-logo-link" aria-label="Volver al inicio">
           <img
-            src="/logos/logo-navbar-color.webp"
+            src={
+              theme === "dark"
+                ? "/logos/logo-navbar-color-blanco.webp"
+                : "/logos/logo-navbar-color.webp"
+            }
             alt="Hot Info RD"
             className="admin-logo"
             style={{ height: "32px", width: "auto" }}
@@ -23,6 +29,54 @@ export default function AdminLayout() {
         </Link>
 
         <nav className="admin-nav">
+          {/* Botón selector de modo oscuro / claro */}
+          <button
+            type="button"
+            className="admin-nav-item"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+            title={
+              theme === "dark"
+                ? "Cambiar a modo claro"
+                : "Cambiar a modo oscuro"
+            }
+            style={{ padding: "0.5rem", borderRadius: "50%" }}
+          >
+            {theme === "dark" ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ width: "18px", height: "18px" }}
+              >
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ width: "18px", height: "18px" }}
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
+
           <NavLink
             to="/admin/redactores"
             className={({ isActive }) =>
@@ -42,7 +96,7 @@ export default function AdminLayout() {
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            Redactores
+            <span className="admin-nav-text">Redactores</span>
           </NavLink>
 
           <NavLink
@@ -66,7 +120,7 @@ export default function AdminLayout() {
               <line x1="16" y1="17" x2="8" y2="17"></line>
               <polyline points="10 9 9 9 8 9"></polyline>
             </svg>
-            Noticias
+            <span className="admin-nav-text">Noticias</span>
           </NavLink>
 
           <button
@@ -85,7 +139,7 @@ export default function AdminLayout() {
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
-            Cerrar sesión
+            <span className="admin-nav-text">Cerrar sesión</span>
           </button>
         </nav>
       </header>

@@ -15,9 +15,10 @@ export default function BreakingBar() {
   useEffect(() => {
     supabase
       .from("noticias")
-      .select("slug, titulo")
+      .select("id, slug, titulo")
       .eq("published", true)
       .order("published_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(6)
       .then(({ data }) => {
         if (data) setItems(data);
@@ -76,7 +77,7 @@ export default function BreakingBar() {
         >
           {[...items, ...items, ...items].map((item, i) => (
             <Link
-              key={i}
+              key={`${item.id}-${i}`}
               to={`/noticia/${item.slug}`}
               className="breaking-item"
             >

@@ -89,3 +89,19 @@
 .sources-editor-remove:hover {
   text-decoration: underline;
 }
+
+/* Botón Agregar de fuentes en modo oscuro */
+[data-theme="dark"] .sources-editor button,
+[data-theme="dark"] .sources-editor-btn,
+[data-theme="dark"] .admin-advanced button[type="button"]:not(.admin-btn-danger) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="dark"] .sources-editor button:hover,
+[data-theme="dark"] .sources-editor-btn:hover {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}

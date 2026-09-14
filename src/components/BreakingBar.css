@@ -1,15 +1,16 @@
 .breaking-bar {
   display: flex;
   align-items: center;
-  background: var(--color-text);
-  color: #fff;
+  background: #111217; /* Fondo negro fijo permanente */
+  color: #ffffff;
   overflow: hidden;
+  border-bottom: 1px solid #23252d;
 }
 
 .breaking-label {
   flex-shrink: 0;
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--color-accent, #ff0000);
+  color: #ffffff;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -33,7 +34,7 @@
 .breaking-item {
   font-size: 0.82rem;
   text-decoration: none;
-  color: #fff;
+  color: #ffffff;
   opacity: 0.9;
   flex-shrink: 0;
 }

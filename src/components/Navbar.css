@@ -298,3 +298,47 @@
   border-left: 4px solid var(--color-accent);
   padding-left: calc(1rem - 4px); /* Resta el borde para que el texto no salte */
 }
+
+/* ==========================================
+   BOTÓN MODO OSCURO (THEME TOGGLE)
+   ========================================== */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.theme-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* En móvil alineamos el grupo de acciones derechas */
+.navbar-mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .navbar-mobile-actions {
+    display: none;
+  }
+}

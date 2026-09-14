@@ -4,6 +4,59 @@ import ArticleCard from "./ArticleCard.jsx";
 import "./RelatedArticles.css";
 import { Link } from "react-router-dom";
 
+const STOPWORDS = new Set([
+  "el",
+  "la",
+  "los",
+  "las",
+  "de",
+  "del",
+  "en",
+  "con",
+  "por",
+  "para",
+  "y",
+  "o",
+  "un",
+  "una",
+  "unos",
+  "unas",
+  "es",
+  "su",
+  "sus",
+  "al",
+  "lo",
+  "que",
+  "se",
+  "no",
+  "si",
+  "mas",
+  "como",
+  "sobre",
+  "este",
+  "esta",
+  "esto",
+  "fue",
+  "son",
+  "le",
+  "les",
+  "tras",
+  "ante",
+  "bajo",
+  "entre",
+  "desde",
+  "hasta",
+  "hacia",
+  "sin",
+  "muy",
+  "ya",
+  "todo",
+  "toda",
+]);
+
+const SELECT_FIELDS =
+  "*, categorias!noticias_categoria_id_fkey(nombre, slug, color), noticia_tags(categorias(nombre, color))";
+
 function mapNoticia(n) {
   return {
     id: n.id,
@@ -17,62 +70,129 @@ function mapNoticia(n) {
   };
 }
 
+// Extrae palabras significativas del título (nombres propios, temas) para
+// buscar coincidencias en otros artículos cuando no comparten categoría/tag.
+function extractKeywords(title = "") {
+  return title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !STOPWORDS.has(w));
+}
+
 export default function RelatedArticles({
   categoriaId,
   tagIds = [],
   currentId,
+  currentTitle = "",
   compact = false,
 }) {
   const [related, setRelated] = useState([]);
 
   useEffect(() => {
     const allCategoryIds = [categoriaId, ...tagIds].filter(Boolean);
-    if (allCategoryIds.length === 0) return;
+    const seen = new Set(currentId ? [currentId] : []);
+    let cancelled = false;
 
     async function fetchRelated() {
-      // Noticias donde la categoría principal coincide con cualquiera de los ids
-      const primaryQuery = supabase
-        .from("noticias")
-        .select(
-          "*, categorias!noticias_categoria_id_fkey(nombre, slug, color), noticia_tags(categorias(nombre, color))",
-        )
-        .eq("published", true)
-        .neq("id", currentId)
-        .in("categoria_id", allCategoryIds)
-        .order("published_at", { ascending: false })
-        .limit(6);
+      let combined = [];
 
-      // Noticias donde alguno de sus tags coincide
-      const tagQuery = supabase
-        .from("noticia_tags")
-        .select(
-          "noticias!inner(*, categorias!noticias_categoria_id_fkey(nombre, slug, color), noticia_tags(categorias(nombre, color)))",
-        )
-        .in("categoria_id", allCategoryIds)
-        .neq("noticia_id", currentId)
-        .eq("noticias.published", true)
-        .limit(6);
+      // =========================================================================
+      // 1. MÁXIMA PRIORIDAD: Nombre de la persona o tema clave en el TÍTULO
+      // =========================================================================
+      const keywords = extractKeywords(currentTitle).slice(0, 4);
+      if (keywords.length > 0) {
+        const orFilter = keywords.map((k) => `titulo.ilike.%${k}%`).join(",");
 
-      const [primaryRes, tagRes] = await Promise.all([primaryQuery, tagQuery]);
+        const { data: keywordArticles } = await supabase
+          .from("noticias")
+          .select(SELECT_FIELDS)
+          .eq("published", true)
+          .neq("id", currentId)
+          .or(orFilter)
+          .order("published_at", { ascending: false })
+          .limit(3);
 
-      const primaryArticles = primaryRes.data || [];
-      const tagArticles = (tagRes.data || []).map((row) => row.noticias);
+        for (const n of keywordArticles || []) {
+          if (!seen.has(n.id)) {
+            seen.add(n.id);
+            combined.push(n);
+          }
+        }
+      }
 
-      const seen = new Set();
-      const combined = [...primaryArticles, ...tagArticles].filter((n) => {
-        if (seen.has(n.id)) return false;
-        seen.add(n.id);
-        return true;
-      });
+      // =========================================================================
+      // 2. SEGUNDA PRIORIDAD: Si faltan, buscar por misma categoría o tags
+      // =========================================================================
+      if (combined.length < 3 && allCategoryIds.length > 0) {
+        const primaryQuery = supabase
+          .from("noticias")
+          .select(SELECT_FIELDS)
+          .eq("published", true)
+          .neq("id", currentId)
+          .in("categoria_id", allCategoryIds)
+          .order("published_at", { ascending: false })
+          .limit(3);
 
-      combined.sort(
-        (a, b) => new Date(b.published_at) - new Date(a.published_at),
-      );
-      setRelated(combined.slice(0, 3).map(mapNoticia));
+        const tagQuery = supabase
+          .from("noticia_tags")
+          .select(`noticias!inner(${SELECT_FIELDS})`)
+          .in("categoria_id", allCategoryIds)
+          .neq("noticia_id", currentId)
+          .eq("noticias.published", true)
+          .limit(3);
+
+        const [primaryRes, tagRes] = await Promise.all([
+          primaryQuery,
+          tagQuery,
+        ]);
+
+        const tagArticles = (tagRes.data || []).map((row) => row.noticias);
+
+        for (const n of [...(primaryRes.data || []), ...tagArticles]) {
+          if (combined.length >= 3) break;
+          if (n && !seen.has(n.id)) {
+            seen.add(n.id);
+            combined.push(n);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 3. TERCERA PRIORIDAD: Si todavía no hay 3, rellenar con lo que sea (recientes)
+      // =========================================================================
+      if (combined.length < 3) {
+        const needed = 3 - combined.length;
+        const { data: fallbackArticles } = await supabase
+          .from("noticias")
+          .select(SELECT_FIELDS)
+          .eq("published", true)
+          .neq("id", currentId)
+          .order("published_at", { ascending: false })
+          .limit(needed);
+
+        for (const n of fallbackArticles || []) {
+          if (combined.length >= 3) break;
+          if (!seen.has(n.id)) {
+            seen.add(n.id);
+            combined.push(n);
+          }
+        }
+      }
+
+      if (!cancelled) {
+        setRelated(combined.slice(0, 3).map(mapNoticia));
+      }
     }
 
     fetchRelated();
-  }, [categoriaId, tagIds, currentId]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [categoriaId, tagIds, currentId, currentTitle]);
 
   if (related.length === 0) return null;
 

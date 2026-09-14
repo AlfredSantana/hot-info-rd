@@ -902,3 +902,44 @@ html, body {
     color: var(--color-accent);
   }
 }
+
+/* ==========================================
+   SOPORTE DARK MODE PANEL ADMIN
+   ========================================== */
+[data-theme="dark"] .admin-filters-bar,
+[data-theme="dark"] .admin-article-card,
+[data-theme="dark"] .admin-table,
+[data-theme="dark"] .admin-login-card {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .admin-nav-item:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .admin-nav-item.is-active {
+  background: rgba(220, 38, 38, 0.2);
+  color: var(--color-accent);
+}
+
+[data-theme="dark"] .admin-table th {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+[data-theme="dark"] .admin-table td {
+  border-bottom-color: var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .admin-badge.is-published {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+[data-theme="dark"] .admin-badge.is-draft {
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+}

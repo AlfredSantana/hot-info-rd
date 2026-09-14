@@ -49,8 +49,44 @@ async function handleArticleMeta(env, slug, requestUrl) {
     return new Response('Not found', { status: 404 })
   }
 
-  const image = article.cover_image || `${new URL(requestUrl).origin}/og-default.jpg`
+  const siteOrigin = new URL(requestUrl).origin
+  const image = article.cover_image || `${siteOrigin}/og-default.jpg`
   const fullTitle = `${article.titulo} — Hot Info RD`
+
+  // Datos estructurados Schema.org (NewsArticle), para que Google entienda
+  // que esto es una noticia y pueda mostrarla con fecha, imagen y en el
+  // carrusel de "Principales noticias" cuando aplique.
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: article.titulo,
+    image: [image],
+    datePublished: article.published_at,
+    dateModified: article.published_at,
+    description: article.excerpt ?? '',
+    articleSection: article.categorias?.nombre ?? undefined,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': requestUrl,
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'Hot Info RD',
+      url: siteOrigin,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Hot Info RD',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}/logos/logo-navbar.webp`,
+      },
+    },
+  }
+
+  // JSON.stringify + reemplazo de "</" evita que un título/excerpt con esa
+  // secuencia pueda cerrar el <script> antes de tiempo.
+  const structuredDataJson = JSON.stringify(structuredData).replace(/<\//g, '<\\/')
 
   const html = `<!DOCTYPE html>
 <html lang="es">
@@ -75,6 +111,8 @@ async function handleArticleMeta(env, slug, requestUrl) {
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(article.excerpt ?? '')}" />
   <meta name="twitter:image" content="${image}" />
+
+  <script type="application/ld+json">${structuredDataJson}</script>
 </head>
 <body></body>
 </html>`

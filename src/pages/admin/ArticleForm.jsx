@@ -18,6 +18,17 @@ function slugify(text) {
     .replace(/\s+/g, "-");
 }
 
+// Combina la fecha elegida en el formulario (solo YYYY-MM-DD) con la hora
+// actual del guardado, para que published_at sea un timestamp completo.
+// Esto evita que dos noticias publicadas el mismo día empaten en el
+// ORDER BY published_at.desc y el orden en el listado quede indefinido.
+function buildPublishedAtTimestamp(dateStr) {
+  const now = new Date();
+  const datePart = dateStr || now.toISOString().slice(0, 10);
+  const timePart = now.toTimeString().slice(0, 8); // HH:MM:SS
+  return new Date(`${datePart}T${timePart}`).toISOString();
+}
+
 const emptyForm = {
   titulo: "",
   tags: [],
@@ -40,6 +51,8 @@ export default function ArticleForm({ articleId }) {
   const [autores, setAutores] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [slugEdited, setSlugEdited] = useState(isEditing);
+  const [dateEdited, setDateEdited] = useState(false);
+  const [originalPublishedAt, setOriginalPublishedAt] = useState(null);
   const [status, setStatus] = useState(null);
   const [loadingData, setLoadingData] = useState(isEditing);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -92,6 +105,7 @@ export default function ArticleForm({ articleId }) {
             new Date().toISOString().slice(0, 10),
           published: data.published,
         });
+        setOriginalPublishedAt(data.published_at || null);
       }
       setLoadingData(false);
     }
@@ -170,7 +184,10 @@ export default function ArticleForm({ articleId }) {
       categoria_id: form.categoria_id,
       autor_id: form.autor_id || null,
       fuentes: form.fuentes,
-      published_at: form.published_at || new Date().toISOString().slice(0, 10),
+      published_at:
+        isEditing && !dateEdited && originalPublishedAt
+          ? originalPublishedAt
+          : buildPublishedAtTimestamp(form.published_at),
       published: form.published,
     };
 
@@ -219,7 +236,7 @@ export default function ArticleForm({ articleId }) {
     }
 
     setStatus("success");
-    navigate("/admin");
+    navigate(`/noticia/${payload.slug}`);
   }
 
   function requestDelete() {
@@ -421,7 +438,10 @@ export default function ArticleForm({ articleId }) {
                   type="date"
                   name="fecha"
                   value={form.published_at}
-                  onChange={(e) => handleChange("published_at", e.target.value)}
+                  onChange={(e) => {
+                    setDateEdited(true);
+                    handleChange("published_at", e.target.value);
+                  }}
                 />
               </label>
 

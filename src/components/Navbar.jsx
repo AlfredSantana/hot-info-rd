@@ -23,10 +23,29 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [session, setSession] = useState(null);
 
+  // Inicializar estado de tema con localStorage o preferencia del sistema
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem("app_theme");
+    if (saved) return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  });
+
   const location = useLocation();
   const isSearchPage =
     location.pathname.includes("/buscar") ||
     location.pathname.includes("/search");
+
+  // Aplicar tema en el elemento raíz <html>
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("app_theme", theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -46,9 +65,59 @@ export default function Navbar() {
     closeMenu();
   }
 
+  // Icono SVG reutilizable
+  const ThemeToggleButton = (
+    <button
+      className="theme-toggle-btn"
+      onClick={toggleTheme}
+      aria-label={
+        theme === "dark" ? "Activar tema claro" : "Activar tema oscuro"
+      }
+      title={
+        theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"
+      }
+    >
+      {theme === "dark" ? (
+        /* Icono Sol */
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+      ) : (
+        /* Icono Luna */
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      )}
+    </button>
+  );
+
   return (
     <header className="navbar">
-      {/* 1. FILA PRINCIPAL: Logo, Búsqueda y Sesión */}
+      {/* 1. FILA PRINCIPAL */}
       <div className="navbar-main-row">
         <button
           className="navbar-toggle"
@@ -63,7 +132,11 @@ export default function Navbar() {
 
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <img
-            src="/logos/logo-navbar-color.webp"
+            src={
+              theme === "dark"
+                ? "/logos/logo-navbar-color-blanco.webp" // <-- Pon aquí el logo para tema oscuro
+                : "/logos/logo-navbar-color.webp"
+            }
             alt="Hot Info RD"
             width="851"
             height="315"
@@ -73,6 +146,8 @@ export default function Navbar() {
         {/* Acciones de Escritorio */}
         <div className="navbar-actions-desktop">
           {!isSearchPage && <SearchBar />}
+
+          {ThemeToggleButton}
 
           {session ? (
             <div className="navbar-session">
@@ -90,26 +165,30 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Lupa para Móviles */}
-        {!isSearchPage && (
-          <button
-            className="navbar-search-toggle"
-            onClick={() => setSearchOpen((prev) => !prev)}
-            aria-label="Buscar"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
+        {/* Acciones Móviles: Luna/Sol + Lupa */}
+        <div className="navbar-mobile-actions">
+          {ThemeToggleButton}
+
+          {!isSearchPage && (
+            <button
+              className="navbar-search-toggle"
+              onClick={() => setSearchOpen((prev) => !prev)}
+              aria-label="Buscar"
             >
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </button>
-        )}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 2. FILA SECUNDARIA (Solo Escritorio): Categorías */}
