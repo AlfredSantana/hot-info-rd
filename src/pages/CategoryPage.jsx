@@ -52,13 +52,22 @@ function mapNoticia(n) {
 export default function CategoryPage() {
   const { category } = useParams();
   const [articles, setArticles] = useState([]);
+  const [currentCategoryColor, setCurrentCategoryColor] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
 
-    async function fetchArticles() {
+    async function fetchCategoryData() {
+      // 1. Obtener el color propio de esta categoría en la base de datos
+      const catQuery = supabase
+        .from("categorias")
+        .select("color")
+        .eq("slug", category)
+        .maybeSingle();
+
+      // 2. Obtener noticias principales
       const primaryQuery = supabase
         .from("noticias")
         .select(
@@ -67,6 +76,7 @@ export default function CategoryPage() {
         .eq("published", true)
         .eq("categorias.slug", category);
 
+      // 3. Obtener noticias por tags
       const tagQuery = supabase
         .from("noticia_tags")
         .select(
@@ -75,9 +85,17 @@ export default function CategoryPage() {
         .eq("categorias.slug", category)
         .eq("noticias.published", true);
 
-      const [primaryRes, tagRes] = await Promise.all([primaryQuery, tagQuery]);
+      const [catRes, primaryRes, tagRes] = await Promise.all([
+        catQuery,
+        primaryQuery,
+        tagQuery,
+      ]);
 
       if (!active) return;
+
+      if (catRes.data?.color) {
+        setCurrentCategoryColor(catRes.data.color);
+      }
 
       const primaryArticles = primaryRes.data || [];
       const tagArticles = (tagRes.data || []).map((row) => row.noticias);
@@ -97,14 +115,16 @@ export default function CategoryPage() {
       setLoading(false);
     }
 
-    fetchArticles();
+    fetchCategoryData();
     return () => {
       active = false;
     };
   }, [category]);
 
   const label = LABELS[category] ?? category;
-  const accentColor = articles[0]?.categoryColor || "var(--color-accent)";
+
+  // Ahora el color siempre proviene de la categoría actual de la URL
+  const accentColor = currentCategoryColor || "var(--color-accent)";
 
   // Inserta el anuncio intermedio después del 4to artículo
   const firstBatch = articles.slice(0, 4);

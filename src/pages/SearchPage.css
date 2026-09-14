@@ -41,13 +41,19 @@
   font-size: 1rem;
   font-family: var(--font-sans);
   background: var(--color-surface);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  color: var(--color-text); /* <-- Esto hace que el texto cambie a blanco en modo oscuro */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.search-page-bar input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.7;
 }
 
 .search-page-bar input:focus {
   outline: none;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1); /* Sombra roja sutil */
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15);
 }
 
 .search-page-bar button {
