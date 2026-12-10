@@ -51,7 +51,7 @@ async function handleArticleMeta(env, slug, requestUrl) {
 
   const siteOrigin = new URL(requestUrl).origin
   const image = article.cover_image || `${siteOrigin}/og-default.jpg`
-  const fullTitle = `${article.titulo} — Hot Info RD`
+    const fullTitle = article.titulo
 
   // Datos estructurados Schema.org (NewsArticle), para que Google entienda
   // que esto es una noticia y pueda mostrarla con fecha, imagen y en el
