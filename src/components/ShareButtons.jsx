@@ -1,11 +1,11 @@
 import "./ShareButtons.css";
 
-export default function ShareButtons({ url, title }) {
+export default function ShareButtons({ url }) {
   const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
 
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`;
+  // WhatsApp: solo el link, para que se vea la tarjeta limpia (título, foto y fuente)
+  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedUrl}`;
 
   return (
     <div className="share-buttons">
