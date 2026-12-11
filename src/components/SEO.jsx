@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_NAME = "HOT INFO RD";
+const SITE_NAME = "Hot Info RD";
 const DEFAULT_IMAGE = "/og-default.jpg"; // colócala en /public
 
 export default function SEO({
