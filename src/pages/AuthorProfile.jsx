@@ -1,21 +1,13 @@
+import AdSlot from "../components/AdSlot";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient.js";
 import { formatDate } from "../lib/formatDate.js";
 import CategoryBadge from "../components/CategoryBadge.jsx";
-import PromoSlot from "../components/PromoSlot.jsx";
 import ImageUpload from "../components/ImageUpload.jsx";
 import Navbar from "../components/Navbar.jsx"; // <-- 1. Importa el Navbar
 import "./AuthorProfile.css";
 import { useSession } from "../lib/useSession.js";
-
-const AD_AUTHOR = [
-  {
-    image: "/promo/banner-redes-1600x200px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "Síguenos en nuestras redes",
-  },
-];
 
 export default function AuthorProfile() {
   const { slug } = useParams();
@@ -198,7 +190,7 @@ export default function AuthorProfile() {
         </div>
 
         <div className="author-promo-wrapper">
-          <PromoSlot items={AD_AUTHOR} aspectRatio="1600 / 200" />
+          <AdSlot />
         </div>
 
         <div className="author-articles">

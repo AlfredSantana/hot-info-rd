@@ -1,3 +1,4 @@
+import AdSlot from "../components/AdSlot";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
 import ArticleCard from "../components/ArticleCard.jsx";
@@ -6,39 +7,8 @@ import Sidebar from "../components/Sidebar.jsx";
 import CategorySection from "../components/CategorySection.jsx";
 import SEO from "../components/SEO.jsx";
 import "./Home.css";
-import PromoSlot from "../components/PromoSlot.jsx";
 import { Link } from "react-router-dom";
 import { useSession } from "../lib/useSession.js";
-
-const AD_UNIVERSAL = [
-  {
-    image: "/promo/banner-redes-1600x200px.mp4",
-    link: "mailto:hotinfo@gmail.com",
-    alt: "Espacios disponibles para publicidad, contáctanos en hotinfo@gmail.com",
-  },
-];
-const AD_FOOTER_HOME = [
-  {
-    image: "/promo/banner-redes-1600x686px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "siguenos en nuestras redes sociales @hotinford",
-  },
-];
-
-const AD_FOOTER_HOME_DESKTOP = [
-  {
-    image: "/promo/banner-redes-1600x200px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
-
-const AD_MOBILE_HOME = [
-  {
-    image: "/promo/banner-redes-blanco-1456x180px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "Noticias al instante",
-  },
-];
 
 const SECTIONS = [
   { slug: "farandula", label: "Farándula" },
@@ -148,7 +118,7 @@ export default function Home() {
         type="website"
       />
 
-      <PromoSlot items={AD_MOBILE_HOME} aspectRatio="728 / 90" />
+      <AdSlot />
 
       <div className="home-layout">
         {/* Columna principal izquierda: Agrupa el carrusel y las tarjetas */}
@@ -166,7 +136,7 @@ export default function Home() {
             className="mobile-only-ad home-mobile-ad"
             style={{ width: "100%" }}
           >
-            <PromoSlot items={AD_UNIVERSAL} aspectRatio="1600 / 200" />
+            <AdSlot />
           </div>
         </div>
 
@@ -175,7 +145,7 @@ export default function Home() {
       </div>
 
       <div className="desktop-only-ad" style={{ margin: "-1rem 0" }}>
-        <PromoSlot items={AD_FOOTER_HOME_DESKTOP} aspectRatio="1600 / 200" />
+        <AdSlot />
       </div>
 
       {SECTIONS.filter((s) => sections[s.slug]?.length >= 4).map((s, index) => (
@@ -195,7 +165,7 @@ export default function Home() {
                 padding: "0 1rem",
               }}
             >
-              <PromoSlot items={AD_FOOTER_HOME} aspectRatio="1600 / 686" />
+              <AdSlot />
             </div>
           )}
         </div>

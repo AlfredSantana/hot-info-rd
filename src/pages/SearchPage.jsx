@@ -1,9 +1,9 @@
+import AdSlot from "../components/AdSlot";
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient.js";
 import ArticleCard from "../components/ArticleCard.jsx";
 import SEO from "../components/SEO.jsx";
-import PromoSlot from "../components/PromoSlot.jsx";
 import "./SearchPage.css";
 
 const CATEGORIES = [
@@ -16,19 +16,6 @@ const CATEGORIES = [
   { slug: "tecnologia", label: "Tecnología" },
   { slug: "deportes", label: "Deportes" },
   { slug: "musica", label: "Música" },
-];
-
-const AD_SEARCH_TOP = [
-  {
-    image: "/promo/banner-redes-1600x200px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
-const AD_SEARCH_MID = [
-  {
-    image: "/promo/banner-redes-960x300px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
 ];
 
 function mapNoticia(n) {
@@ -178,7 +165,7 @@ export default function SearchPage() {
         {/* Anuncio Superior */}
         {query && (
           <div style={{ marginBottom: "2rem" }}>
-            <PromoSlot items={AD_SEARCH_TOP} aspectRatio="1600 / 200" />
+            <AdSlot />
           </div>
         )}
 
@@ -201,7 +188,7 @@ export default function SearchPage() {
             {/* Inyecta el anuncio dinámico si hay más de 6 resultados */}
             {filtered.length > 6 && (
               <div className="search-ad-span">
-                <PromoSlot items={AD_SEARCH_MID} aspectRatio="960 / 300" />
+                <AdSlot />
               </div>
             )}
 

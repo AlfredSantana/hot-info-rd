@@ -1,8 +1,8 @@
+import AdSlot from "../components/AdSlot";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient.js";
 import ArticleCard from "../components/ArticleCard.jsx";
-import PromoSlot from "../components/PromoSlot.jsx";
 import SEO from "../components/SEO.jsx";
 import "./CategoryPage.css";
 
@@ -19,22 +19,6 @@ const LABELS = {
   tecnologia: "Tecnología",
   deportes: "Deportes",
 };
-
-const PROMO_CATEGORY_TOP = [
-  {
-    image: "/promo/banner-redes-1600x686px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "Síguenos en Instagram y Facebook",
-  },
-];
-
-const PROMO_CATEGORY_MID = [
-  {
-    image: "/promo/banner-redes-1200x900px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "Síguenos en Instagram y Facebook",
-  },
-];
 
 function mapNoticia(n) {
   return {
@@ -153,7 +137,7 @@ export default function CategoryPage() {
       </header>
 
       <div className="category-promo-wrapper">
-        <PromoSlot items={PROMO_CATEGORY_TOP} aspectRatio="1600 / 686" />
+        <AdSlot />
       </div>
 
       <div className="category-content">
@@ -174,10 +158,7 @@ export default function CategoryPage() {
             {restBatch.length > 0 && (
               <>
                 <div className="category-promo-wrapper category-promo-mid">
-                  <PromoSlot
-                    items={PROMO_CATEGORY_MID}
-                    aspectRatio="1200 / 900"
-                  />
+                  <AdSlot />
                 </div>
 
                 <section className="home-grid">

@@ -1,3 +1,4 @@
+import AdSlot from "../components/AdSlot";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -11,33 +12,7 @@ import ShareButtons from "../components/ShareButtons.jsx";
 import RelatedArticles from "../components/RelatedArticles.jsx";
 import SourcesDisplay from "../components/SourcesDisplay.jsx";
 import CategoryBadge from "../components/CategoryBadge.jsx";
-import PromoSlot from "../components/PromoSlot.jsx";
 import "./ArticlePage.css";
-
-const AD_MOBILE_TOP = [
-  {
-    image: "/promo/banner-redes-960x300px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
-const AD_DESKTOP_TOP = [
-  {
-    image: "/promo/banner-redes-960x300px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
-const AD_SIDEBAR = [
-  {
-    image: "/promo/banner-redes-1000x1250px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
-const AD_FOOTER = [
-  {
-    image: "/promo/banner-redes-1600x686px.mp4",
-    link: "https://instagram.com/hotinford",
-  },
-];
 
 export default function ArticlePage() {
   const { slug } = useParams();
@@ -421,10 +396,10 @@ export default function ArticlePage() {
 
                   {/* Anuncios incrustados condicionalmente */}
                   <div className="mobile-only-ad">
-                    <PromoSlot items={AD_MOBILE_TOP} aspectRatio="320 / 100" />
+                    <AdSlot />
                   </div>
                   <div className="desktop-only-ad" style={{ margin: "2rem 0" }}>
-                    <PromoSlot items={AD_DESKTOP_TOP} aspectRatio="960 / 300" />
+                    <AdSlot />
                   </div>
 
                   <div
@@ -438,7 +413,7 @@ export default function ArticlePage() {
 
             {/* 8. Publicidad final de pie de artículo */}
             <div style={{ marginTop: "2rem", marginBottom: "2rem" }}>
-              <PromoSlot items={AD_FOOTER} aspectRatio="1600 / 686" />
+              <AdSlot />
             </div>
           </article>
 
@@ -452,7 +427,7 @@ export default function ArticlePage() {
 
         <aside className="article-sidebar">
           {/* Banner vertical de Sidebar */}
-          <PromoSlot items={AD_SIDEBAR} aspectRatio="1000 / 1250" />
+          <AdSlot />
 
           {/* Noticias relacionadas */}
           <RelatedArticles

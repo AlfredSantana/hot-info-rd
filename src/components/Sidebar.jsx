@@ -1,14 +1,6 @@
+import AdSlot from "./AdSlot";
 import { Link } from "react-router-dom";
 import "./Sidebar.css";
-import PromoSlot from "./PromoSlot.jsx";
-
-const PROMO_SIDEBAR = [
-  {
-    image: "/promo/banner-redes-1000x1250px.mp4",
-    link: "https://instagram.com/hotinford",
-    alt: "Síguenos en Instagram y Facebook",
-  },
-];
 
 export default function Sidebar({ articles }) {
   return (
@@ -25,17 +17,18 @@ export default function Sidebar({ articles }) {
         ))}
       </ol>
 
-      <PromoSlot items={PROMO_SIDEBAR} aspectRatio="1000 / 1250" />
+      <AdSlot />
 
-      {/* Widget de Facebook */}
+      {/* Widget de Facebook (altura reducida: Meta no muestra el timeline de esta página.
+          Para revertir: height=500 en la URL y height="500" en el iframe) */}
       <div
         style={{ marginTop: "2rem", display: "flex", justifyContent: "center" }}
       >
         <iframe
           className="desktop-only-ad"
-          src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fhotinford&tabs=timeline&width=320&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true"
+          src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fhotinford&tabs=timeline&width=320&height=160&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true"
           width="320"
-          height="500"
+          height="160"
           style={{
             border: "none",
             overflow: "hidden",
